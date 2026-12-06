@@ -308,3 +308,7 @@ b.ui { color: var(--ink); }
 .shortcut-guide .code-box { white-space: pre-line; margin-top: 6px; }
 .guide .step-list { padding-left: 0; }
 .sub-steps { margin: 4px 0; padding-left: 1.3em; line-height: 1.8; }
+.fields { width: 100%; border-collapse: collapse; margin-top: 6px; font-size: 12px; }
+.fields th { text-align: left; font-weight: 700; color: var(--muted); padding: 4px 4px; }
+.fields td { padding: 6px 4px; border-top: 1px solid var(--line); vertical-align: top; line-height: 1.5; }
+.shortcut-guide .notice { line-height: 1.7; }
