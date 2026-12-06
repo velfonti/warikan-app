@@ -295,3 +295,15 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 1
 .card > .rows.well { padding: 0 14px; }
 .steps { display: flex; flex-direction: column; gap: 8px; padding: 14px 16px; border-radius: 18px; box-shadow: var(--inset); }
 .steps ol { margin: 0; padding-left: 1.3em; font-size: 13px; line-height: 1.8; }
+.shortcut-guide { display: flex; flex-direction: column; gap: 14px; margin-top: 10px; }
+.step-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.step { display: flex; gap: 12px; padding: 12px 14px; border-radius: 18px; box-shadow: var(--inset); }
+.step-n { flex-shrink: 0; width: 26px; height: 26px; border-radius: 50%; background: var(--grad); color: var(--on); font-size: 13px; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+.step-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+.step-title { font-size: 14px; line-height: 1.6; }
+.step-body ul { margin: 0; padding-left: 1.1em; line-height: 1.9; }
+.step-body .btn { align-self: flex-start; }
+.btn.inline { display: inline-flex; margin: 4px 0 0; min-height: 34px; }
+b.ui { color: var(--ink); }
+.shortcut-guide .code-box { white-space: pre-line; margin-top: 6px; }
+.guide .step-list { padding-left: 0; }
