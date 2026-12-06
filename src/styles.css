@@ -313,9 +313,6 @@ b.ui { color: var(--ink); }
 .fields td { padding: 6px 4px; border-top: 1px solid var(--line); vertical-align: top; line-height: 1.5; }
 .shortcut-guide .notice { line-height: 1.7; }
 .shots { display: flex; flex-direction: column; gap: 10px; }
-.shot { margin: 0; display: flex; flex-direction: column; gap: 6px; }
-.shot img { width: 100%; max-width: 340px; align-self: center; border-radius: 18px; background: #f2f2f7; box-shadow: var(--raised-s); }
-.shot figcaption { font-size: 12px; color: var(--muted); text-align: center; }
 .mock { background: #fff; border-radius: 16px; padding: 2px 14px; box-shadow: var(--raised-xs); font-size: 13px; color: #111; }
 .mock-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 0; }
 .mock-row + .mock-row { border-top: 1px solid #e5e5ea; }
@@ -325,3 +322,15 @@ b.ui { color: var(--ink); }
 .mock-dot { width: 12px; height: 12px; border-radius: 4px; }
 .warn { color: var(--danger); }
 .fields td:first-child { white-space: nowrap; }
+.ac { display: flex; flex-direction: column; gap: 8px; padding: 12px; border-radius: 18px; background: #f2f2f7; }
+.ac-card { display: flex; align-items: flex-start; gap: 10px; background: #fff; border-radius: 14px; padding: 10px 12px; font-size: 13px; color: #111; line-height: 1.9; }
+.ac-card.list { flex-direction: column; gap: 0; padding: 8px 12px; }
+.ac-head { display: flex; align-items: center; gap: 10px; padding-bottom: 6px; border-bottom: 1px solid #e5e5ea; width: 100%; }
+.ac-item { display: flex; align-items: center; gap: 10px; padding: 5px 0; width: 100%; }
+.ac-item + .ac-item { border-top: 1px solid #f0f0f3; }
+.ac-minus { width: 14px; height: 14px; border-radius: 50%; background: #EE4B4B; flex-shrink: 0; }
+.ac-icon { width: 20px; height: 20px; border-radius: 6px; flex-shrink: 0; margin-top: 3px; }
+.ac-head .ac-icon { margin-top: 0; }
+.ac-text { flex: 1; min-width: 0; }
+.ac-var { display: inline-flex; align-items: center; gap: 4px; padding: 0 6px; border-radius: 6px; background: #e8f2ff; color: #0a7aff; font-weight: 600; word-break: break-all; }
+.ac-mini { width: 11px; height: 11px; border-radius: 3px; flex-shrink: 0; }
