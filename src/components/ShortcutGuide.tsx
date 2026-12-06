@@ -19,14 +19,34 @@ function Step({ n, title, children }: { n: number; title: ReactNode; children?: 
   );
 }
 
-const IMG = `${import.meta.env.BASE_URL}guide/`;
-
-function Shot({ src, alt, caption }: { src: string; alt: string; caption: string }) {
+/** ショートカット編集画面の操作カードを絵で再現（実際の画面は使わない） */
+function Card({ icon, children }: { icon: string; children: ReactNode }) {
   return (
-    <figure className="shot">
-      <img src={IMG + src} alt={alt} loading="lazy" />
-      <figcaption>{caption}</figcaption>
-    </figure>
+    <div className="ac-card">
+      <span className="ac-icon" style={{ background: icon }} />
+      <div className="ac-text">{children}</div>
+    </div>
+  );
+}
+const V = ({ children, icon }: { children: ReactNode; icon?: string }) => (
+  <span className="ac-var">{icon && <span className="ac-mini" style={{ background: icon }} />}{children}</span>
+);
+const ORANGE = '#F29A38', CYAN = '#4FC3E8', GREEN = '#4CC764', RED = '#EE4B4B', BOOK = '#F08A3C';
+
+function ActionsMock() {
+  return (
+    <div className="ac" role="img" aria-label="できあがりの並び: リスト、リスト から選択、内容 で テキスト を要求、金額 で 数字 を要求、URLの内容を取得、message の値を取得、通知を表示">
+      <div className="ac-card list">
+        <div className="ac-head"><span className="ac-icon" style={{ background: ORANGE }} /><b>リスト</b></div>
+        {CATEGORIES.map((c) => <div key={c.name} className="ac-item"><span className="ac-minus" />{c.name}</div>)}
+      </div>
+      <Card icon={CYAN}><V icon={ORANGE}>リスト</V> から選択</Card>
+      <Card icon={CYAN}><V>内容</V> で <V>テキスト</V> を要求</Card>
+      <Card icon={CYAN}><V>金額</V> で <V>数字</V> を要求</Card>
+      <Card icon={GREEN}><V>https://…（コピーしたURL）</V> の内容を取得</Card>
+      <Card icon={BOOK}><V icon={GREEN}>URLの内容</V> 内の <V>message</V> の <V>値</V> を取得</Card>
+      <Card icon={RED}>通知 <V icon={BOOK}>辞書の値</V> を表示</Card>
+    </div>
   );
 }
 
@@ -62,8 +82,7 @@ export function ShortcutGuide({ token, copy }: Props) {
 
       <div className="shots">
         <p className="small"><b>できあがりの形</b>（上から順にこの並びになればOK）</p>
-        <Shot src="shortcut-1.jpg" alt="リスト（食費・消耗品費・家賃・光熱費・その他）、リスト から選択、内容 で テキスト を要求" caption="前半: リスト → リストから選択 → 内容" />
-        <Shot src="shortcut-2.jpg" alt="金額 で 数字 を要求、URLの内容を取得、URLの内容 内の message の値を取得、通知 辞書の値 を表示" caption="後半: 金額 → URLの内容を取得 → 辞書の値 → 通知" />
+        <ActionsMock />
         <p className="small muted">操作は追加するといちばん下に入ります。順番が違ったら、カードを長押ししてドラッグで並べ替えてください。</p>
       </div>
 
