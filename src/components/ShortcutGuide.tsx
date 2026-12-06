@@ -19,6 +19,34 @@ function Step({ n, title, children }: { n: number; title: ReactNode; children?: 
   );
 }
 
+const IMG = `${import.meta.env.BASE_URL}guide/`;
+
+function Shot({ src, alt, caption }: { src: string; alt: string; caption: string }) {
+  return (
+    <figure className="shot">
+      <img src={IMG + src} alt={alt} loading="lazy" />
+      <figcaption>{caption}</figcaption>
+    </figure>
+  );
+}
+
+/** 「URLの内容を取得」を開いたときの本文の見た目（トークンが写らないよう絵で再現） */
+function BodyMock() {
+  const Chip = ({ color, children }: { color: string; children: ReactNode }) => (
+    <span className="mock-chip"><span className="mock-dot" style={{ background: color }} />{children}</span>
+  );
+  return (
+    <div className="mock" role="img" aria-label="本文の設定の見本: 方法 POST、本文を要求 JSON、token・category・description・amount の4つ">
+      <div className="mock-row"><span>方法</span><span className="mock-blue">POST</span></div>
+      <div className="mock-row"><span>本文を要求</span><span className="mock-blue">JSON</span></div>
+      <div className="mock-row"><span className="mock-key">token</span><span>wk_…（トークン）</span></div>
+      <div className="mock-row"><span className="mock-key">category</span><Chip color="#5AC8FA">選択された項目</Chip></div>
+      <div className="mock-row"><span className="mock-key">description</span><Chip color="#5AC8FA">指定入力</Chip></div>
+      <div className="mock-row"><span className="mock-key">amount</span><Chip color="#5AC8FA">指定入力</Chip></div>
+    </div>
+  );
+}
+
 const B = ({ children }: { children: ReactNode }) => <b className="ui">{children}</b>;
 
 /** 支払いを記録する iPhone ショートカットの作り方 */
@@ -30,6 +58,13 @@ export function ShortcutGuide({ token, copy }: Props) {
       </p>
       <div className="notice small">
         負担は自動で決まります: <b>食費は全額が相手の分</b>、<b>それ以外は割り勘</b>。払ったのは自分として記録します。内容は必ず入れてください（空だとエラーになります）。
+      </div>
+
+      <div className="shots">
+        <p className="small"><b>できあがりの形</b>（上から順にこの並びになればOK）</p>
+        <Shot src="shortcut-1.jpg" alt="リスト（食費・消耗品費・家賃・光熱費・その他）、リスト から選択、内容 で テキスト を要求" caption="前半: リスト → リストから選択 → 内容" />
+        <Shot src="shortcut-2.jpg" alt="金額 で 数字 を要求、URLの内容を取得、URLの内容 内の message の値を取得、通知 辞書の値 を表示" caption="後半: 金額 → URLの内容を取得 → 辞書の値 → 通知" />
+        <p className="small muted">操作は追加するといちばん下に入ります。順番が違ったら、カードを長押ししてドラッグで並べ替えてください。</p>
       </div>
 
       <ol className="step-list">
@@ -57,7 +92,7 @@ export function ShortcutGuide({ token, copy }: Props) {
             <li>方法: <B>GET</B> をタップして <B>POST</B> に変える</li>
             <li>本文を要求: <B>JSON</B> のまま</li>
             <li>
-              <B>新規フィールドを追加</B> を4回押して、次のように入れる。値の欄をタップ → キーボードの上の <B>変数を選択</B> → 使う操作をタップ、で選べます
+              <B>新規フィールドを追加</B> → 種類を選ぶ → キーを打つ → 値を入れる、を4回。値は、欄をタップ → キーボードの上の <B>変数を選択</B> → 使う操作のカードをタップ、で選べます
               <table className="fields">
                 <thead><tr><th>種類</th><th>キー</th><th>値</th></tr></thead>
                 <tbody>
@@ -70,6 +105,9 @@ export function ShortcutGuide({ token, copy }: Props) {
               {token && <button type="button" className="btn small inline" onClick={() => copy(token, 'トークン')}>トークンをコピー</button>}
             </li>
           </ul>
+          <p className="small"><b>できあがりの見本</b></p>
+          <BodyMock />
+          <p className="small warn">値に「<b>0項目</b>」と出たら、種類が「配列」になっています。赤い − で消して、「<b>テキスト</b>」で追加し直してください。</p>
         </Step>
         <Step n={9} title={<>検索欄に「辞書」と入れて <B>辞書の値を取得</B> をタップ</>}>
           <p className="small muted">青い「キー」をタップして <code>message</code> と入れる</p>
