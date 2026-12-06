@@ -29,7 +29,7 @@ export function ShortcutGuide({ token, copy }: Props) {
         できあがると、ホーム画面のアイコンを押す → カテゴリを選ぶ → 内容を入れる → 金額を入れる、で記録できます。
       </p>
       <div className="notice small">
-        負担は自動で決まります: <b>食費は割り勘</b>、<b>それ以外は全額が相手の分</b>。払ったのは自分として記録します。内容は必ず入れてください（空だとエラーになります）。
+        負担は自動で決まります: <b>食費は全額が相手の分</b>、<b>それ以外は割り勘</b>。払ったのは自分として記録します。内容は必ず入れてください（空だとエラーになります）。
       </div>
 
       <ol className="step-list">
@@ -83,7 +83,7 @@ export function ShortcutGuide({ token, copy }: Props) {
         </Step>
       </ol>
 
-      <p className="small">試しに押して「✅ スーパー 1,200円（割り勘）を登録しました」のような通知が出れば完成です。うまくいかないときは理由が通知に出ます。</p>
+      <p className="small">試しに押して「✅ 電気 3,000円（割り勘）を登録しました」のような通知が出れば完成です。うまくいかないときは理由が通知に出ます。</p>
 
       <details className="guide">
         <summary>決まりと違う記録をしたいとき</summary>
