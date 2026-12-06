@@ -98,7 +98,7 @@ function SignedIn({ session }: { session: Session }) {
               <h1 className="quiet">わりかん</h1>
               {state.offline ? <span className="offline">オフライン</span> : <span />}
             </header>
-            <Home {...ctx} onShowHistory={() => go('history')} />
+            <Home {...ctx} onShowHistory={() => go('history')} onOpenSettings={() => go('settings')} />
           </>
         )}
         {tab === 'history' && <History {...ctx} />}

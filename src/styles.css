@@ -161,7 +161,23 @@ h1, h2, p { margin: 0; }
 .money-value { display: flex; align-items: center; gap: 4px; padding: 0 14px; min-height: 48px; font-size: 20px; font-weight: 700; }
 .field-error { font-size: 12px; color: var(--danger); margin-top: -10px; }
 
-.date-pick { position: relative; align-self: flex-end; display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--muted); padding: 6px 10px; border-radius: 10px; }
+.amount-group { display: flex; flex-direction: column; gap: 10px; }
+.fx-row { display: flex; align-items: center; gap: 10px; }
+.money-input.small { min-height: 42px; flex: 0 0 46%; }
+.money-input.small input { font-size: 17px; }
+.fx-note { flex: 1; font-size: 11px; color: var(--muted); line-height: 1.5; }
+.fx-note .link-btn { font-size: 11px; padding: 0; }
+.form-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.currency-btn {
+  display: flex; align-items: center; gap: 6px; min-height: 34px; padding: 0 12px; border-radius: 12px;
+  font-size: 13px; font-weight: 700; color: var(--muted); background: var(--bg); box-shadow: var(--raised-xs);
+}
+.currency-btn.on { background: var(--grad); color: var(--on); box-shadow: 3px 3px 7px #c3cbd6; }
+.currency-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.currency-grid .pick { flex-direction: column; gap: 0; min-height: 52px; padding: 6px 4px; }
+.currency-grid .cc { font-size: 14px; font-weight: 700; }
+.currency-grid .cn { font-size: 10px; }
+.date-pick { position: relative; display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--muted); padding: 6px 10px; border-radius: 10px; }
 .date-pick input { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; cursor: pointer; }
 .date-pick:focus-within { box-shadow: var(--inset); }
 
@@ -187,7 +203,8 @@ h1, h2, p { margin: 0; }
 .row-main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 .row-desc { font-size: 14px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .row-sub { font-size: 11px; color: var(--muted); }
-.row-amount { font-size: 15px; font-weight: 700; }
+.row-amount { font-size: 15px; font-weight: 700; display: flex; flex-direction: column; align-items: flex-end; }
+.row-amount small { font-size: 11px; font-weight: 400; color: var(--muted); }
 
 /* ── 精算 ─────────────────────────────── */
 .overlay { position: fixed; inset: 0; z-index: 30; background: var(--bg); overflow-y: auto; }
@@ -267,3 +284,14 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 1
   width: max-content; max-width: calc(100% - 40px); padding: 12px 18px; text-align: center; border-radius: 16px; background: var(--text); color: #fff;
   font-size: 14px; box-shadow: 0 8px 20px rgba(47, 58, 74, 0.3);
 }
+
+/* ── アプリ ───────────────────────────── */
+.app-icon { border-radius: 22%; flex-shrink: 0; display: block; }
+.app-icon.placeholder { display: flex; align-items: center; justify-content: center; background: var(--bg); color: var(--muted); box-shadow: var(--raised-xs); }
+.app-buttons { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.app-buttons.one { grid-template-columns: 1fr; }
+.app-btn { justify-content: flex-start; padding: 0 14px; font-size: 14px; }
+.app-btn span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.app-buttons.one .app-btn { justify-content: center; font-size: 15px; }
+.split.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.card > .rows.well { padding: 0 14px; }

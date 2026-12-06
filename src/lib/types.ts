@@ -31,6 +31,15 @@ export interface Member {
   user_id: string;
   display_name: string;
   joined_at: string;
+  apps?: AppLink[];
+}
+
+/** 精算画面から開くアプリ */
+export interface AppLink {
+  name: string;
+  store_url: string; // App Store のページ（入っていれば「開く」が出る）
+  open_url?: string; // 直接開く URL（shortcuts://run-shortcut?name=… や paypay:// など）
+  icon?: string;
 }
 
 export interface Payment {
@@ -42,6 +51,9 @@ export interface Payment {
   category: string;
   payer_slot: Slot;
   share_1: number; // slot 1 が負担する金額（円）。slot 2 は amount - share_1
+  currency?: string; // 'JPY' または外貨。amount は常に円
+  foreign_amount?: number | null;
+  fx_rate?: number | null;
   settlement_id: string | null;
   created_by: string | null;
   created_at: string;
@@ -61,4 +73,4 @@ export interface Settlement {
 export type PaymentInput = Pick<
   Payment,
   'paid_on' | 'description' | 'amount' | 'category' | 'payer_slot' | 'share_1'
->;
+> & { currency: string; foreign_amount: number | null; fx_rate: number | null };

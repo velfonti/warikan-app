@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { detectMode, myShareOf } from '../lib/calc';
+import { formatForeign } from '../lib/fx';
 import { errorMessage, formatShortDate, formatYen } from '../lib/format';
 import { supabase } from '../lib/supabase';
 import { categoryGradient, categoryInfo, type Payment, type PaymentInput } from '../lib/types';
@@ -78,7 +79,10 @@ export function PaymentList({ payments, people, reload, offline, look }: Props) 
                   <span className="row-desc">{p.description || p.category}</span>
                   <span className="row-sub">{formatShortDate(p.paid_on)} · {people.nameOf(p.payer_slot)}{splitText}</span>
                 </span>
-                <span className="row-amount">{formatYen(p.amount)}</span>
+                <span className="row-amount">
+                  {formatYen(p.amount)}
+                  {p.currency && p.currency !== 'JPY' && p.foreign_amount != null && <small>{formatForeign(Number(p.foreign_amount), p.currency)}</small>}
+                </span>
               </button>
             </li>
           );

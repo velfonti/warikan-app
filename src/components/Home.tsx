@@ -9,7 +9,7 @@ import { PaymentList } from './PaymentList';
 import { Settle } from './Settle';
 import { useToast } from './Toast';
 
-export function Home({ data, people, reload, offline, onShowHistory }: ScreenProps & { onShowHistory: () => void }) {
+export function Home({ data, people, reload, offline, onShowHistory, onOpenSettings }: ScreenProps & { onShowHistory: () => void; onOpenSettings: () => void }) {
   const toast = useToast();
   const [busy, setBusy] = useState(false);
   const [settling, setSettling] = useState(false);
@@ -86,6 +86,7 @@ export function Home({ data, people, reload, offline, onShowHistory }: ScreenPro
           people={people}
           offline={offline}
           onClose={() => setSettling(false)}
+          onOpenSettings={() => { setSettling(false); onOpenSettings(); }}
           reload={reload}
         />
       )}
