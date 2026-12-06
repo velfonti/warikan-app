@@ -18,9 +18,9 @@ interface Props {
 }
 
 const SPLITS: { mode: SplitMode; label: string }[] = [
-  { mode: 'half', label: '半分' },
-  { mode: 'mine', label: '自分だけ' },
-  { mode: 'theirs', label: '相手だけ' },
+  { mode: 'half', label: '割り勘' },
+  { mode: 'mine', label: '自分の分' },
+  { mode: 'theirs', label: '相手の分' },
   { mode: 'custom', label: '金額で' },
 ];
 
