@@ -4,6 +4,7 @@ import type { ScreenProps } from '../App';
 import { errorMessage } from '../lib/format';
 import { SHORTCUT_ENDPOINT, SUPABASE_PUBLISHABLE_KEY, supabase } from '../lib/supabase';
 import { CATEGORIES } from '../lib/types';
+import { AppsSettings } from './AppsSettings';
 import { ConfirmModal } from './Modal';
 import { useToast } from './Toast';
 
@@ -75,6 +76,8 @@ export function Settings({ data, people, reload, offline, session }: ScreenProps
           </div>
           <p className="muted small">{session.user.email} でログイン中</p>
         </section>
+
+        <AppsSettings apps={mine?.apps ?? []} userId={session.user.id} offline={offline} reload={reload} />
 
         <section className="card">
           <h2>ペア</h2>
