@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { supabase } from '../lib/supabase';
 import { errorMessage } from '../lib/format';
+import { Icon } from './Icon';
 
 export function Login({ hasInvite }: { hasInvite: boolean }) {
   const [error, setError] = useState<string | null>(null);
@@ -16,7 +17,7 @@ export function Login({ hasInvite }: { hasInvite: boolean }) {
 
   return (
     <div className="center-screen login">
-      <div className="logo">💸</div>
+      <div className="logo"><Icon name="yen" size={44} width={2.4} /></div>
       <h1>わりかん</h1>
       <p className="muted">ふたりの支払いを記録して、まとめて精算</p>
       {hasInvite && <p className="notice">招待リンクを受け取りました。ログインするとペアに参加できます。</p>}

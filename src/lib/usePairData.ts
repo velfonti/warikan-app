@@ -3,7 +3,7 @@ import type { Session } from '@supabase/supabase-js';
 import { supabase } from './supabase';
 import type { Member, Pair, Payment, Settlement, Slot } from './types';
 
-const CACHE_KEY = 'warikan_cache_v2';
+const CACHE_KEY = 'warikan_cache_v3';
 
 export interface PairData {
   pair: Pair;

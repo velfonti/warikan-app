@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { Session } from '@supabase/supabase-js';
 import { supabase } from './lib/supabase';
 import { usePairData, usePeople } from './lib/usePairData';
@@ -7,9 +7,9 @@ import { Onboarding } from './components/Onboarding';
 import { Home } from './components/Home';
 import { History } from './components/History';
 import { Settings } from './components/Settings';
+import { Summary } from './components/Summary';
+import { Icon, type IconName } from './components/Icon';
 import { ToastProvider } from './components/Toast';
-
-const Summary = lazy(() => import('./components/Summary').then((m) => ({ default: m.Summary })));
 
 const INVITE_KEY = 'warikan_invite';
 
@@ -49,11 +49,11 @@ export function App() {
 }
 
 type Tab = 'home' | 'history' | 'summary' | 'settings';
-const TABS: { id: Tab; label: string; icon: string }[] = [
-  { id: 'home', label: 'ホーム', icon: '🏠' },
-  { id: 'history', label: '履歴', icon: '📋' },
-  { id: 'summary', label: '集計', icon: '📊' },
-  { id: 'settings', label: '設定', icon: '⚙️' },
+const TABS: { id: Tab; label: string; icon: IconName }[] = [
+  { id: 'home', label: 'ホーム', icon: 'home' },
+  { id: 'history', label: '履歴', icon: 'list' },
+  { id: 'summary', label: '集計', icon: 'chart' },
+  { id: 'settings', label: '設定', icon: 'gear' },
 ];
 
 function SignedIn({ session }: { session: Session }) {
@@ -84,31 +84,37 @@ function SignedIn({ session }: { session: Session }) {
   }
 
   const ctx = { data: state.data, people, reload, offline: state.offline };
+  const go = (t: Tab) => {
+    setTab(t);
+    window.scrollTo(0, 0);
+  };
   return (
     <div className="app">
-      <header className="app-header">
-        <h1>わりかん</h1>
-        {state.offline && <span className="offline-badge">オフライン</span>}
-      </header>
       <main className="app-main">
-        {tab === 'home' && <Home {...ctx} onShowHistory={() => setTab('history')} />}
-        {tab === 'history' && <History {...ctx} />}
-        {tab === 'summary' && (
-          <Suspense fallback={<div className="center-screen"><div className="spinner" /></div>}>
-            <Summary {...ctx} />
-          </Suspense>
+        {tab === 'home' && (
+          <>
+            <header className="top-bar">
+              <span />
+              <h1 className="quiet">わりかん</h1>
+              {state.offline ? <span className="offline">オフライン</span> : <span />}
+            </header>
+            <Home {...ctx} onShowHistory={() => go('history')} />
+          </>
         )}
+        {tab === 'history' && <History {...ctx} />}
+        {tab === 'summary' && <Summary {...ctx} />}
         {tab === 'settings' && <Settings {...ctx} session={session} />}
       </main>
-      <nav className="tab-bar">
+      <nav className="tab-bar" aria-label="メニュー">
         {TABS.map((t) => (
           <button
             key={t.id}
-            className={`tab ${tab === t.id ? 'active' : ''}`}
-            onClick={() => setTab(t.id)}
+            className="tab"
+            aria-label={t.label}
+            aria-current={tab === t.id ? 'page' : undefined}
+            onClick={() => go(t.id)}
           >
-            <span className="tab-icon">{t.icon}</span>
-            <span className="tab-label">{t.label}</span>
+            <Icon name={t.icon} size={22} />
           </button>
         ))}
       </nav>

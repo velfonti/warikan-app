@@ -19,8 +19,8 @@ export default defineConfig({
         scope: '/warikan-app/',
         display: 'standalone',
         orientation: 'portrait',
-        background_color: '#0d0f18',
-        theme_color: '#0d0f18',
+        background_color: '#E9EDF2',
+        theme_color: '#E9EDF2',
         icons: [
           { src: 'icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any maskable' },
           { src: 'icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any maskable' },
