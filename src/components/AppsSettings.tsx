@@ -178,9 +178,19 @@ function EditAppModal({ app, busy, onSave, onRemove, onClose }: {
             ショートカット名
             <input className="field-input" value={shortcut} maxLength={60} placeholder="例: 銀行を開く" onChange={(e) => setShortcut(e.target.value)} />
           </label>
-          <p className="muted small">
-            「ショートカット」アプリで「<b>Appを開く</b>」だけのショートカットを作り、その名前を入れてください。ワンタップでアプリが直接開きます。
-          </p>
+          <div className="steps">
+            <p className="small">ワンタップでアプリが直接開くようになります。先に iPhone でショートカットを1つ作ります。</p>
+            <ol>
+              <li>iPhone の「<b>ショートカット</b>」アプリを開く</li>
+              <li>右上の「<b>＋</b>」をタップ</li>
+              <li>下の検索欄に「<b>Appを開く</b>」と入れて、出てきた「Appを開く」をタップ</li>
+              <li>青い文字の「<b>App</b>」をタップして、開きたいアプリ（{app.name}）を選ぶ</li>
+              <li>上の名前（「Appを開く」）をタップ →「<b>名称変更</b>」で名前を付ける（例: 銀行を開く）</li>
+              <li>「<b>完了</b>」をタップ</li>
+              <li>ここの「ショートカット名」に、付けた名前を<b>そのまま</b>入れて保存</li>
+            </ol>
+            <p className="muted small">はじめて開くときに「ショートカットを開きますか」と聞かれたら「開く」を押してください。下の「試しに開く」で確かめられます。</p>
+          </div>
         </>
       )}
       {way === 'url' && (

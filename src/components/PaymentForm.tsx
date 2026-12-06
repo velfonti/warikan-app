@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { detectMode, myShareFor, share1From, type SplitMode } from '../lib/calc';
 import { formatYen, todayISO } from '../lib/format';
-import { CURRENCIES, currencyInfo, fetchRate, saveCurrency, savedCurrency, toYen, type Rate } from '../lib/fx';
+import { CURRENCIES, currencyInfo, fetchRate, savedCurrency, toYen, type Rate } from '../lib/fx';
 import { CATEGORIES, categoryGradient, type Payment, type PaymentInput, type Slot } from '../lib/types';
 import type { People } from '../lib/usePairData';
 import { Icon } from './Icon';
@@ -13,6 +13,8 @@ interface Props {
   submitLabel: string;
   busy?: boolean;
   onSubmit: (input: PaymentInput) => boolean | void | Promise<boolean | void>;
+  /** 新規記録では通貨を画面右上で選ぶので外から渡す。省略時（編集）はフォーム内のボタンで選ぶ */
+  currency?: string;
 }
 
 const SPLITS: { mode: SplitMode; label: string }[] = [
@@ -45,12 +47,13 @@ function dateLabel(iso: string) {
 
 type RateState = { status: 'idle' } | { status: 'loading' } | { status: 'ok'; rate: Rate } | { status: 'error' };
 
-export function PaymentForm({ people, initial, submitLabel, busy, onSubmit }: Props) {
+export function PaymentForm({ people, initial, submitLabel, busy, onSubmit, currency: outerCurrency }: Props) {
   const { mySlot, otherSlot, nameOf } = people;
   const shareRef = useRef<HTMLInputElement>(null);
 
   const initialCurrency = initial?.currency ?? (initial ? 'JPY' : savedCurrency());
-  const [currency, setCurrency] = useState(initialCurrency);
+  const [ownCurrency, setOwnCurrency] = useState(initialCurrency);
+  const currency = outerCurrency ?? ownCurrency;
   const cur = currencyInfo(currency);
   const foreign = currency !== 'JPY';
 
@@ -83,6 +86,15 @@ export function PaymentForm({ people, initial, submitLabel, busy, onSubmit }: Pr
 
   // 通貨か日付が変わったら、その日のレートを取り直す（編集で開いた直後は保存済みのレートを使う）
   const firstRun = useRef(!!initial?.fx_rate);
+  // 通貨を変えたら金額は入れ直し
+  const prevCurrency = useRef(currency);
+  useEffect(() => {
+    if (prevCurrency.current === currency) return;
+    prevCurrency.current = currency;
+    firstRun.current = false;
+    setYenManual(null);
+    setAmount('');
+  }, [currency]);
   useEffect(() => {
     if (!foreign) return setRate({ status: 'idle' });
     if (firstRun.current) {
@@ -124,12 +136,7 @@ export function PaymentForm({ people, initial, submitLabel, busy, onSubmit }: Pr
 
   const chooseCurrency = (code: string) => {
     setPickCurrency(false);
-    if (code === currency) return;
-    firstRun.current = false;
-    setCurrency(code);
-    setYenManual(null);
-    setAmount('');
-    if (!initial) saveCurrency(code); // 旅行中などは次の記録もこの通貨のまま
+    setOwnCurrency(code);
   };
 
   const submit = async () => {
@@ -265,33 +272,39 @@ export function PaymentForm({ people, initial, submitLabel, busy, onSubmit }: Pr
           {dateLabel(paidOn)}
           <input type="date" aria-label="日付" value={paidOn} max="2100-12-31" onChange={(e) => e.target.value && setPaidOn(e.target.value)} />
         </label>
-        <button
-          type="button"
-          className={`currency-btn ${foreign ? 'on' : ''}`}
-          aria-label={`通貨: ${cur.name}（変更）`}
-          onClick={() => setPickCurrency(true)}
-        >
-          <Icon name="globe" size={16} />{currency}
-        </button>
+        {outerCurrency === undefined && (
+          <button
+            type="button"
+            className={`round-btn small ${foreign ? 'on' : ''}`}
+            aria-label={`通貨: ${cur.name}（変更）`}
+            onClick={() => setPickCurrency(true)}
+          >
+            <Icon name="globe" />
+          </button>
+        )}
       </div>
 
       <button className="btn primary large" type="submit" disabled={!valid || busy}>
         {submitLabel}
       </button>
 
-      {pickCurrency && (
-        <Modal title="通貨" onClose={() => setPickCurrency(false)}>
-          <p className="muted small">外貨は、その日のレートで円に換算して記録します。選んだ通貨は次の記録でもそのまま使います。</p>
-          <div className="currency-grid">
-            {CURRENCIES.map((c) => (
-              <button type="button" key={c.code} className="pick" aria-pressed={c.code === currency} onClick={() => chooseCurrency(c.code)}>
-                <span className="cc">{c.code}</span>
-                <span className="cn">{c.name}</span>
-              </button>
-            ))}
-          </div>
-        </Modal>
-      )}
+      {pickCurrency && <CurrencyPicker current={currency} onPick={chooseCurrency} onClose={() => setPickCurrency(false)} />}
     </form>
+  );
+}
+
+export function CurrencyPicker({ current, onPick, onClose }: { current: string; onPick: (code: string) => void; onClose: () => void }) {
+  return (
+    <Modal title="通貨" onClose={onClose}>
+      <p className="muted small">外貨は、支払った日のレートで円に換算して記録します。選んだ通貨は、円に戻すまで次の記録でも使います。</p>
+      <div className="currency-grid">
+        {CURRENCIES.map((c) => (
+          <button type="button" key={c.code} className="pick" aria-pressed={c.code === current} onClick={() => onPick(c.code)}>
+            <span className="cc">{c.code}</span>
+            <span className="cn">{c.name}</span>
+          </button>
+        ))}
+      </div>
+    </Modal>
   );
 }
