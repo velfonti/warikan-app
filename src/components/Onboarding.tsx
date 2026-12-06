@@ -34,9 +34,9 @@ export function Onboarding({ session, inviteKey, onDone }: { session: Session; i
   return (
     <div className="center-screen onboarding">
       <h1>はじめに</h1>
-      <label className="field">
-        <span>あなたの表示名</span>
-        <input value={name} maxLength={20} onChange={(e) => setName(e.target.value)} placeholder="例: たろう" />
+      <label className="field-label" style={{ width: '100%', textAlign: 'left' }}>
+        あなたの表示名
+        <input className="field-input" value={name} maxLength={20} onChange={(e) => setName(e.target.value)} placeholder="例: たろう" />
       </label>
 
       {invite ? (
@@ -53,13 +53,13 @@ export function Onboarding({ session, inviteKey, onDone }: { session: Session; i
           </section>
           <section className="card">
             <h2>招待リンクで参加する</h2>
-            <input value={code} onChange={(e) => setCode(e.target.value)} placeholder="招待リンクを貼り付け" />
+            <input className="field-input" value={code} onChange={(e) => setCode(e.target.value)} placeholder="招待リンクを貼り付け" />
             <button className="btn large" disabled={busy || !code} onClick={() => void join()}>参加する</button>
           </section>
         </>
       )}
       {error && <p className="error-text">{error}</p>}
-      <button className="btn ghost small" onClick={() => void supabase.auth.signOut()}>ログアウト</button>
+      <button className="btn small" onClick={() => void supabase.auth.signOut()}>ログアウト</button>
     </div>
   );
 }

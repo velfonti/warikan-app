@@ -1,21 +1,26 @@
 export type Slot = 1 | 2;
 
+// 色は淡い背景で検証済み（隣り合う色が色覚によらず見分けられる順）。[明るい側, 濃い側]
 export const CATEGORIES = [
-  { name: '食費', emoji: '🍽' },
-  { name: '消耗品費', emoji: '🛒' },
-  { name: '家賃', emoji: '🏠' },
-  { name: '光熱費', emoji: '💡' },
-  { name: 'その他', emoji: '📦' },
+  { name: '食費', icon: 'food', colors: ['#3BE0A6', '#10B981'] },
+  { name: '消耗品費', icon: 'cart', colors: ['#A395EA', '#7B6AD0'] },
+  { name: '家賃', icon: 'home', colors: ['#F7C15A', '#E59A1A'] },
+  { name: '光熱費', icon: 'bolt', colors: ['#45BDF2', '#0E8FD6'] },
+  { name: 'その他', icon: 'box', colors: ['#B7C1CE', '#8995A6'] },
 ] as const;
 export type Category = (typeof CATEGORIES)[number]['name'];
+export type CategoryInfo = (typeof CATEGORIES)[number];
 
-export function categoryEmoji(name: string): string {
-  return CATEGORIES.find((c) => c.name === name)?.emoji ?? '📦';
+export function categoryInfo(name: string): CategoryInfo {
+  return CATEGORIES.find((c) => c.name === name) ?? CATEGORIES[4];
+}
+export function categoryGradient(name: string): string {
+  const [a, b] = categoryInfo(name).colors;
+  return `linear-gradient(135deg, ${a}, ${b})`;
 }
 
 export interface Pair {
   id: string;
-  default_ratio_1: number;
   invite_code: string;
   created_at: string;
 }
@@ -36,7 +41,7 @@ export interface Payment {
   amount: number;
   category: string;
   payer_slot: Slot;
-  ratio_1: number; // slot 1 が負担する割合（%）
+  share_1: number; // slot 1 が負担する金額（円）。slot 2 は amount - share_1
   settlement_id: string | null;
   created_by: string | null;
   created_at: string;
@@ -55,5 +60,5 @@ export interface Settlement {
 
 export type PaymentInput = Pick<
   Payment,
-  'paid_on' | 'description' | 'amount' | 'category' | 'payer_slot' | 'ratio_1'
+  'paid_on' | 'description' | 'amount' | 'category' | 'payer_slot' | 'share_1'
 >;

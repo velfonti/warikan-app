@@ -13,6 +13,16 @@ export function formatDate(iso: string): string {
   return `${m}/${d}（${wd}）`;
 }
 
+export function formatShortDate(iso: string): string {
+  const [, m, d] = iso.slice(0, 10).split('-').map(Number);
+  return `${m}/${d}`;
+}
+
+/** タイムスタンプを日本時間の YYYY-MM-DD に */
+export function jstDate(ts: string): string {
+  return new Date(new Date(ts).getTime() + 9 * 3600 * 1000).toISOString().slice(0, 10);
+}
+
 export function formatMonth(ym: string): string {
   const [y, m] = ym.split('-').map(Number);
   return `${y}年${m}月`;

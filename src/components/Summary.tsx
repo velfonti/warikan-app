@@ -1,124 +1,106 @@
 import { useMemo, useState } from 'react';
-import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import type { ScreenProps } from '../App';
 import { lastMonths, summarizeByMonth } from '../lib/calc';
-import { formatMonth, formatYen, todayISO } from '../lib/format';
-import { CATEGORIES } from '../lib/types';
+import { formatYen, todayISO } from '../lib/format';
+import { categoryInfo } from '../lib/types';
+import { MonthBar } from './MonthBar';
 
-// カテゴリ色は固定（カテゴリごとに常に同じ色）。暗い背景向けに検証済み。
-const CATEGORY_COLORS: Record<string, string> = {
-  食費: '#338ced',
-  消耗品費: '#e76624',
-  家賃: '#00a888',
-  光熱費: '#d28e05',
-  その他: '#e24d8b',
-};
+// 輪の並び: 青と紫が隣り合いにくい順
+const RING_ORDER = ['食費', '消耗品費', '家賃', 'その他', '光熱費'];
+const R = 80;
+const C = 2 * Math.PI * R;
+const GAP = 6;
+const STROKE = 18;
+
+const man = (v: number) => (v === 0 ? '—' : v >= 10000 ? `${(v / 10000).toFixed(1)}万` : v.toLocaleString('ja-JP'));
 
 export function Summary({ data, people }: ScreenProps) {
-  const thisMonth = todayISO().slice(0, 7);
-  const [month, setMonth] = useState(thisMonth);
-  const [showTable, setShowTable] = useState(false);
-
+  const [month, setMonth] = useState(todayISO().slice(0, 7));
   const byMonth = useMemo(() => summarizeByMonth(data.payments), [data.payments]);
-  const months = useMemo(() => {
-    const set = new Set([thisMonth, ...byMonth.keys()]);
-    return [...set].sort().reverse();
-  }, [byMonth, thisMonth]);
-
   const s = byMonth.get(month);
-  const trend = lastMonths(month, 12).map((m) => ({
-    month: m,
-    label: `${Number(m.slice(5))}月`,
-    total: byMonth.get(m)?.total ?? 0,
-  }));
-  const cats = CATEGORIES.map((c) => ({ ...c, amount: s?.byCategory[c.name] ?? 0 })).filter((c) => c.amount > 0);
-  const maxCat = Math.max(1, ...cats.map((c) => c.amount));
-  const { mySlot, otherSlot, nameOf } = people;
+  const total = s?.total ?? 0;
+
+  const cats = RING_ORDER.map((name) => ({ name, value: s?.byCategory[name] ?? 0, color: categoryInfo(name).colors[1] }))
+    .filter((c) => c.value > 0);
+  const single = cats.length === 1;
+  let acc = 0;
+  const segs = cats.map((c) => {
+    const len = (c.value / total) * C;
+    const seg = single
+      ? { color: c.color, dash: `${C} ${C}`, offset: 0 }
+      : { color: c.color, dash: `${Math.max(len - GAP - STROKE, 1).toFixed(1)} ${C.toFixed(1)}`, offset: -(acc + STROKE / 2 + GAP / 2) };
+    acc += len;
+    return seg;
+  });
+  const pct = (v: number) => `${Math.round((v / total) * 100)}%`;
+  const legend = [...cats].sort((a, b) => b.value - a.value);
+  const ringLabel = total
+    ? `カテゴリ別の支出。${legend.map((c) => `${c.name}${pct(c.value)}`).join('、')}`
+    : 'この月の支出はありません';
+
+  const months = lastMonths(month, 6);
+  const values = months.map((m) => byMonth.get(m)?.total ?? 0);
+  const max = Math.max(1, ...values);
 
   return (
-    <div className="screen">
-      <section className="card">
-        <select value={month} onChange={(e) => setMonth(e.target.value)} aria-label="月を選ぶ">
-          {months.map((m) => <option key={m} value={m}>{formatMonth(m)}</option>)}
-        </select>
-        <p className="hero-number">{formatYen(s?.total ?? 0)}</p>
-        <p className="muted small">{formatMonth(month)}の支出合計 · {s?.count ?? 0}件</p>
-
-        <table className="person-table">
-          <thead>
-            <tr><th></th><th>払った額</th><th>負担した額</th></tr>
-          </thead>
-          <tbody>
-            {[mySlot, otherSlot].map((slot) => (
-              <tr key={slot}>
-                <th>{nameOf(slot)}</th>
-                <td>{formatYen(s?.paid[slot] ?? 0)}</td>
-                <td>{formatYen(s?.burden[slot] ?? 0)}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </section>
-
-      <section className="card">
-        <h2>カテゴリ別</h2>
-        {cats.length === 0 ? (
-          <p className="empty">この月の支払いはありません</p>
-        ) : (
-          <ul className="cat-bars">
-            {cats.sort((a, b) => b.amount - a.amount).map((c) => (
-              <li key={c.name} title={`${c.name} ${formatYen(c.amount)}`}>
-                <div className="cat-bar-head">
-                  <span><span className="swatch" style={{ background: CATEGORY_COLORS[c.name] }} />{c.emoji} {c.name}</span>
-                  <span>{formatYen(c.amount)} <span className="muted small">{Math.round((c.amount / (s?.total || 1)) * 100)}%</span></span>
-                </div>
-                <div className="cat-bar-track">
-                  <div className="cat-bar-fill" style={{ width: `${(c.amount / maxCat) * 100}%`, background: CATEGORY_COLORS[c.name] }} />
-                </div>
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
-
-      <section className="card">
-        <div className="card-head">
-          <h2>12か月の支出合計</h2>
-          <button className="link-btn" onClick={() => setShowTable((v) => !v)}>{showTable ? 'グラフで見る' : '表で見る'}</button>
-        </div>
-        {showTable ? (
-          <table className="trend-table">
-            <tbody>
-              {[...trend].reverse().map((t) => (
-                <tr key={t.month}><th>{formatMonth(t.month)}</th><td>{formatYen(t.total)}</td></tr>
+    <>
+      <MonthBar month={month} onChange={setMonth} />
+      <div className="screen" style={{ gap: 20 }}>
+        <section className="card donut-card" aria-label="カテゴリ別">
+          <div className="donut">
+            <svg role="img" aria-label={ringLabel} width="200" height="200" viewBox="0 0 200 200">
+              <circle cx="100" cy="100" r={R} fill="none" stroke="#DDE3EA" strokeWidth={STROKE} />
+              {segs.map((g, i) => (
+                <circle key={i} cx="100" cy="100" r={R} fill="none" stroke={g.color} strokeWidth={STROKE}
+                  strokeLinecap={single ? 'butt' : 'round'} strokeDasharray={g.dash} strokeDashoffset={g.offset} />
               ))}
-            </tbody>
-          </table>
-        ) : (
-          <div className="chart-box">
-            <ResponsiveContainer width="100%" height={200}>
-              <BarChart data={trend} margin={{ top: 8, right: 4, left: 0, bottom: 0 }} barCategoryGap={2}>
-                <CartesianGrid vertical={false} stroke="#262a3d" />
-                <XAxis dataKey="label" tick={{ fill: '#8a8fa8', fontSize: 11 }} axisLine={false} tickLine={false} interval={0} />
-                <YAxis
-                  tick={{ fill: '#8a8fa8', fontSize: 11 }}
-                  axisLine={false}
-                  tickLine={false}
-                  width={44}
-                  tickFormatter={(v: number) => (v >= 10000 ? `${Math.round(v / 1000) / 10}万` : String(v))}
-                />
-                <Tooltip
-                  cursor={{ fill: 'rgba(255,255,255,0.06)' }}
-                  contentStyle={{ background: '#1d2133', border: '1px solid #2e3349', borderRadius: 8, color: '#e8eaf3' }}
-                  labelFormatter={(_l, p) => (p?.[0] ? formatMonth((p[0].payload as { month: string }).month) : '')}
-                  formatter={(v) => [formatYen(Number(v)), '支出合計']}
-                />
-                <Bar dataKey="total" fill="#338ced" radius={[4, 4, 0, 0]} />
-              </BarChart>
-            </ResponsiveContainer>
+            </svg>
+            <div className="donut-center">
+              <span>支出合計</span>
+              <span>{formatYen(total)}</span>
+            </div>
           </div>
-        )}
-      </section>
-    </div>
+          {legend.length > 0 ? (
+            <ul className="legend">
+              {legend.map((c) => (
+                <li key={c.name} title={formatYen(c.value)}>
+                  <span className="sw" style={{ background: c.color }} />
+                  <span className="name">{c.name}</span>
+                  <span className="val">{pct(c.value)}</span>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="empty" style={{ padding: 0 }}>この月の支払いはありません</p>
+          )}
+        </section>
+
+        <section className="tiles" aria-label="ふたりの負担">
+          <div className="tile">
+            <p className="v" style={{ color: 'var(--ink)' }}>{formatYen(s?.burden[people.mySlot] ?? 0)}</p>
+            <p className="l">{people.nameOf(people.mySlot)} 負担</p>
+          </div>
+          <div className="tile">
+            <p className="v" style={{ color: 'var(--other)' }}>{formatYen(s?.burden[people.otherSlot] ?? 0)}</p>
+            <p className="l">{people.nameOf(people.otherSlot)} 負担</p>
+          </div>
+        </section>
+
+        <section className="card" aria-label="月ごとの推移" style={{ gap: 14, padding: '20px 20px 16px' }}>
+          <div className="section-head" style={{ padding: 0 }}><h2>6か月の推移</h2></div>
+          <div className="bars" role="img" aria-label={months.map((m, i) => `${Number(m.slice(5))}月${values[i].toLocaleString('ja-JP')}円`).join('、')}>
+            {months.map((m, i) => (
+              <div key={m} className={`bar ${m === month ? 'current' : ''}`}>
+                <div className="bar-track">
+                  <div className="bar-fill" style={{ height: values[i] ? `${Math.max((values[i] / max) * 100, 9)}%` : 0 }} />
+                </div>
+                <span className="v">{man(values[i])}</span>
+                <span className="l">{Number(m.slice(5))}月</span>
+              </div>
+            ))}
+          </div>
+        </section>
+      </div>
+    </>
   );
 }

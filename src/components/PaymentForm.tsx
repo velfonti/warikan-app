@@ -1,114 +1,172 @@
-import { useState } from 'react';
-import { myPctOf, toRatio1 } from '../lib/calc';
-import { todayISO } from '../lib/format';
-import { CATEGORIES, type Payment, type PaymentInput, type Slot } from '../lib/types';
+import { useRef, useState } from 'react';
+import { detectMode, myShareFor, share1From, type SplitMode } from '../lib/calc';
+import { formatYen, todayISO } from '../lib/format';
+import { CATEGORIES, categoryGradient, type Payment, type PaymentInput, type Slot } from '../lib/types';
 import type { People } from '../lib/usePairData';
+import { Icon } from './Icon';
 
 interface Props {
   people: People;
-  defaultRatio1: number;
   initial?: Payment;
   submitLabel: string;
   busy?: boolean;
-  onSubmit: (input: PaymentInput) => void | Promise<void>;
+  onSubmit: (input: PaymentInput) => boolean | void | Promise<boolean | void>;
 }
 
-export function PaymentForm({ people, defaultRatio1, initial, submitLabel, busy, onSubmit }: Props) {
+const SPLITS: { mode: SplitMode; label: string }[] = [
+  { mode: 'half', label: '半分' },
+  { mode: 'mine', label: '自分だけ' },
+  { mode: 'theirs', label: '相手だけ' },
+  { mode: 'custom', label: '金額で' },
+];
+
+const toNum = (s: string) => (s.trim() === '' ? NaN : Number(s.replace(/[,，\s]/g, '')));
+const withCommas = (s: string) => {
+  const digits = s.replace(/\D/g, '').replace(/^0+(?=\d)/, '');
+  return digits ? Number(digits).toLocaleString('ja-JP') : '';
+};
+
+function dateLabel(iso: string) {
+  const [, m, d] = iso.split('-').map(Number);
+  return `${m}月${d}日${iso === todayISO() ? '（今日）' : ''}`;
+}
+
+export function PaymentForm({ people, initial, submitLabel, busy, onSubmit }: Props) {
   const { mySlot, otherSlot, nameOf } = people;
-  const defaultMyPct = myPctOf(defaultRatio1, mySlot);
+  const shareRef = useRef<HTMLInputElement>(null);
 
-  const [desc, setDesc] = useState(initial?.description ?? '');
-  const [amount, setAmount] = useState(initial ? String(initial.amount) : '');
-  const [category, setCategory] = useState(initial?.category ?? '食費');
   const [payer, setPayer] = useState<Slot>(initial?.payer_slot ?? mySlot);
-  const [myPct, setMyPct] = useState(initial ? myPctOf(initial.ratio_1, mySlot) : defaultMyPct);
+  const [amount, setAmount] = useState(initial ? initial.amount.toLocaleString('ja-JP') : '');
+  const [desc, setDesc] = useState(initial?.description ?? '');
+  const [category, setCategory] = useState(initial?.category ?? '食費');
+  const [mode, setMode] = useState<SplitMode>(initial ? detectMode(initial, mySlot) : 'half');
+  const [custom, setCustom] = useState(() => {
+    if (!initial) return '';
+    const mine = mySlot === 1 ? initial.share_1 : initial.amount - initial.share_1;
+    return mine.toLocaleString('ja-JP');
+  });
   const [paidOn, setPaidOn] = useState(initial?.paid_on ?? todayISO());
-  const [showCustom, setShowCustom] = useState(false);
 
-  const amountNum = Number(amount.replace(/[,，\s]/g, ''));
-  const valid = Number.isInteger(amountNum) && amountNum > 0 && amountNum <= 10_000_000;
+  const amountNum = toNum(amount);
+  const amountOk = Number.isInteger(amountNum) && amountNum > 0 && amountNum <= 10_000_000;
+  const customNum = toNum(custom);
+  const myShare = mode === 'custom'
+    ? customNum
+    : amountOk ? myShareFor(mode, amountNum, payer, mySlot, 0) : NaN;
+  const shareOk = mode !== 'custom' || (Number.isInteger(customNum) && customNum >= 0 && (!amountOk || customNum <= amountNum));
+  const valid = amountOk && shareOk && Number.isInteger(myShare);
+  const otherShare = valid ? amountNum - myShare : NaN;
 
-  const presets = [
-    { label: `いつもの ${defaultMyPct}:${100 - defaultMyPct}`, pct: defaultMyPct },
-    ...(defaultMyPct !== 50 ? [{ label: '半分ずつ', pct: 50 }] : []),
-    { label: '全額自分持ち', pct: 100 },
-    { label: '全額相手持ち', pct: 0 },
-  ];
-  const isPreset = presets.some((p) => p.pct === myPct);
+  const pickMode = (m: SplitMode) => {
+    if (m === 'custom') {
+      if (mode !== 'custom') setCustom(Number.isInteger(myShare) ? myShare.toLocaleString('ja-JP') : '');
+      setMode('custom');
+      requestAnimationFrame(() => shareRef.current?.focus());
+    } else {
+      setMode(m);
+    }
+  };
 
   const submit = async () => {
     if (!valid || busy) return;
-    await onSubmit({
+    const ok = await onSubmit({
       paid_on: paidOn,
       description: desc.trim(),
       amount: amountNum,
       category,
       payer_slot: payer,
-      ratio_1: toRatio1(myPct, mySlot),
+      share_1: share1From(myShare, amountNum, mySlot),
     });
-    if (!initial) {
-      setDesc('');
+    if (!initial && ok !== false) {
       setAmount('');
-      setMyPct(defaultMyPct);
-      setShowCustom(false);
+      setDesc('');
+      setMode('half');
+      setCustom('');
+      setPaidOn(todayISO());
     }
   };
 
   return (
-    <form className="payment-form" onSubmit={(e) => { e.preventDefault(); void submit(); }}>
-      <div className="segmented">
+    <form className="card record" onSubmit={(e) => { e.preventDefault(); void submit(); }}>
+      <div className="toggle" role="group" aria-label="払った人">
         {[mySlot, otherSlot].map((s) => (
-          <button type="button" key={s} className={payer === s ? 'active' : ''} onClick={() => setPayer(s)}>
+          <button type="button" key={s} className="pick" aria-pressed={payer === s} onClick={() => setPayer(s)}>
+            {payer === s && <Icon name="check" size={16} width={3} />}
             {nameOf(s)}が払った
           </button>
         ))}
       </div>
 
-      <div className="row">
+      <label className="amount-box">
+        <span className="yen">¥</span>
         <input
-          className="amount-input"
-          inputMode="numeric"
-          placeholder="金額"
-          value={amount}
-          onChange={(e) => setAmount(e.target.value.replace(/[^\d,]/g, ''))}
           aria-label="金額"
+          inputMode="numeric"
+          placeholder="0"
+          value={amount}
+          onChange={(e) => setAmount(withCommas(e.target.value))}
         />
-        <span className="unit">円</span>
+      </label>
+
+      <input className="field-input" aria-label="内容" placeholder="内容（任意）" value={desc} maxLength={100} onChange={(e) => setDesc(e.target.value)} />
+
+      <div className="cats" role="group" aria-label="カテゴリ">
+        {CATEGORIES.map((c) => {
+          const on = category === c.name;
+          return (
+            <button
+              type="button"
+              key={c.name}
+              className="cat"
+              aria-pressed={on}
+              onClick={() => setCategory(c.name)}
+              style={on ? { background: categoryGradient(c.name), boxShadow: `0 6px 14px ${c.colors[1]}66` } : undefined}
+            >
+              <span className="cat-icon" style={on ? undefined : { color: c.colors[1] }}>
+                <Icon name={c.icon} />
+              </span>
+              {c.name}
+            </button>
+          );
+        })}
       </div>
 
-      <input placeholder="内容（例: スーパー）" value={desc} maxLength={100} onChange={(e) => setDesc(e.target.value)} aria-label="内容" />
-
-      <div className="chips">
-        {CATEGORIES.map((c) => (
-          <button type="button" key={c.name} className={`chip ${category === c.name ? 'active' : ''}`} onClick={() => setCategory(c.name)}>
-            {c.emoji} {c.name}
+      <div className="split" role="group" aria-label="負担">
+        {SPLITS.map((s) => (
+          <button type="button" key={s.mode} className="pick" aria-pressed={mode === s.mode} onClick={() => pickMode(s.mode)}>
+            {s.label}
           </button>
         ))}
       </div>
 
-      <div className="ratio">
-        <span className="field-label">負担割合（{nameOf(mySlot)}:{nameOf(otherSlot)}）</span>
-        <div className="chips">
-          {presets.map((p) => (
-            <button type="button" key={p.label} className={`chip ${myPct === p.pct && !showCustom ? 'active' : ''}`} onClick={() => { setMyPct(p.pct); setShowCustom(false); }}>
-              {p.label}
-            </button>
-          ))}
-          <button type="button" className={`chip ${showCustom || !isPreset ? 'active' : ''}`} onClick={() => setShowCustom(true)}>
-            指定…
-          </button>
+      <div className="shares">
+        <label className="field-label">
+          自分の分
+          <span className={`money-input ${mode === 'custom' ? 'active' : ''} ${shareOk ? '' : 'invalid'}`}>
+            <span className="yen">¥</span>
+            <input
+              ref={shareRef}
+              aria-label="自分の分"
+              inputMode="numeric"
+              placeholder="0"
+              value={mode === 'custom' ? custom : Number.isInteger(myShare) ? myShare.toLocaleString('ja-JP') : ''}
+              onChange={(e) => { setMode('custom'); setCustom(withCommas(e.target.value)); }}
+            />
+          </span>
+        </label>
+        <div className="field-label">
+          {nameOf(otherSlot)}の分
+          <span className="money-value" aria-live="polite">
+            <span className="yen">¥</span>{Number.isInteger(otherShare) ? otherShare.toLocaleString('ja-JP') : '—'}
+          </span>
         </div>
-        {(showCustom || !isPreset) && (
-          <div className="ratio-custom">
-            <input type="range" min={0} max={100} step={5} value={myPct} onChange={(e) => setMyPct(Number(e.target.value))} aria-label="自分の負担割合" />
-            <span className="ratio-value">{myPct}:{100 - myPct}</span>
-          </div>
-        )}
       </div>
+      {!shareOk && <p className="field-error">自分の分は {amountOk ? formatYen(amountNum) : '金額'} 以下にしてください</p>}
 
-      <label className="field inline">
-        <span>日付</span>
-        <input type="date" value={paidOn} onChange={(e) => setPaidOn(e.target.value)} required />
+      <label className="date-pick">
+        <Icon name="calendar" size={16} />
+        {dateLabel(paidOn)}
+        <input type="date" aria-label="日付" value={paidOn} max="2100-12-31" onChange={(e) => e.target.value && setPaidOn(e.target.value)} />
       </label>
 
       <button className="btn primary large" type="submit" disabled={!valid || busy}>
