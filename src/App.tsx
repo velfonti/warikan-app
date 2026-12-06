@@ -92,14 +92,7 @@ function SignedIn({ session }: { session: Session }) {
     <div className="app">
       <main className="app-main">
         {tab === 'home' && (
-          <>
-            <header className="top-bar">
-              <span />
-              <h1 className="quiet">わりかん</h1>
-              {state.offline ? <span className="offline">オフライン</span> : <span />}
-            </header>
-            <Home {...ctx} onShowHistory={() => go('history')} onOpenSettings={() => go('settings')} />
-          </>
+          <Home {...ctx} onShowHistory={() => go('history')} onOpenSettings={() => go('settings')} />
         )}
         {tab === 'history' && <History {...ctx} />}
         {tab === 'summary' && <Summary {...ctx} />}
