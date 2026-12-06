@@ -9,3 +9,6 @@ export const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
 });
 
 export const SHORTCUT_ENDPOINT = `${SUPABASE_URL}/rest/v1/rpc/add_payment_by_token`;
+
+/** ショートカットに貼る URL。apikey を URL に入れておけば、ヘッダの設定がいらない */
+export const SHORTCUT_URL = `${SHORTCUT_ENDPOINT}?apikey=${SUPABASE_PUBLISHABLE_KEY}`;

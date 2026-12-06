@@ -2,10 +2,10 @@ import { useEffect, useState } from 'react';
 import type { Session } from '@supabase/supabase-js';
 import type { ScreenProps } from '../App';
 import { errorMessage } from '../lib/format';
-import { SHORTCUT_ENDPOINT, SUPABASE_PUBLISHABLE_KEY, supabase } from '../lib/supabase';
-import { CATEGORIES } from '../lib/types';
+import { supabase } from '../lib/supabase';
 import { AppsSettings } from './AppsSettings';
 import { ConfirmModal } from './Modal';
+import { ShortcutGuide } from './ShortcutGuide';
 import { useToast } from './Toast';
 
 export function Settings({ data, people, reload, offline, session }: ScreenProps & { session: Session }) {
@@ -94,7 +94,7 @@ export function Settings({ data, people, reload, offline, session }: ScreenProps
 
         <section className="card">
           <h2>iPhone のショートカットで記録</h2>
-          <p className="muted small">ホーム画面から、アプリを開かずに記録できます。トークンは2人それぞれで発行します。</p>
+          <p className="muted small">ホーム画面のアイコンから、アプリを開かずに記録できます。2人それぞれの iPhone で作ります。</p>
 
           {token ? (
             <>
@@ -108,39 +108,9 @@ export function Settings({ data, people, reload, offline, session }: ScreenProps
             </button>
           )}
 
-          <details className="guide">
+          <details className="guide" open={!!token || hasToken === false}>
             <summary>ショートカットの作り方</summary>
-            <ol>
-              <li>「ショートカット」アプリで新規作成し、名前を「わりかん」にします。</li>
-              <li>
-                「<b>リストから選択</b>」を追加し、リストに次を入れます:
-                <div className="code-box">{CATEGORIES.map((c) => c.name).join(' / ')}</div>
-              </li>
-              <li>「<b>入力を要求</b>」（数字、プロンプト: 金額）を追加します。</li>
-              <li>「<b>入力を要求</b>」（テキスト、プロンプト: 内容）を追加します。空欄でも記録できます。</li>
-              <li>「<b>リストから選択</b>」で「自分」「相手」を選べるようにします（いつも自分が払うなら省いて OK）。</li>
-              <li>
-                「<b>URLの内容を取得</b>」を追加して次のように設定します。
-                <ul>
-                  <li>URL: <span className="code-inline" onClick={() => void copy(SHORTCUT_ENDPOINT, 'URL')}>{SHORTCUT_ENDPOINT}</span></li>
-                  <li>方法: POST</li>
-                  <li>ヘッダ: <code>apikey</code> = <span className="code-inline" onClick={() => void copy(SUPABASE_PUBLISHABLE_KEY, 'apikey')}>{SUPABASE_PUBLISHABLE_KEY}</span></li>
-                  <li>
-                    本文（JSON）:
-                    <ul>
-                      <li><code>token</code>（テキスト）: 発行したトークン</li>
-                      <li><code>amount</code>（数字）: 金額</li>
-                      <li><code>description</code>（テキスト）: 内容</li>
-                      <li><code>category</code>（テキスト）: 1つ目の選択結果</li>
-                      <li><code>payer</code>（テキスト）: 2つ目の選択結果（省略すると自分）</li>
-                      <li><code>my_share</code>（数字・任意）: 自分の分の金額。省略すると半分</li>
-                    </ul>
-                  </li>
-                </ul>
-              </li>
-              <li>「<b>辞書の値を取得</b>」（キー: <code>message</code>）→「<b>通知を表示</b>」を追加すると、結果が通知されます。</li>
-              <li>共有メニューから「<b>ホーム画面に追加</b>」します。</li>
-            </ol>
+            <ShortcutGuide token={token} copy={(t, l) => void copy(t, l)} />
           </details>
         </section>
 
